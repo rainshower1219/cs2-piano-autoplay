@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+pylibs/
+wheels/
+
+# Runtime recordings and generated media
+records/
+work/
+*.mkv
+*.mp4
+*.mov
+*.wav
+*.log
+
+# MIDI files are user-supplied and ignored by default
+midi/*
+!midi/README.md
+*.mid
+*.midi
+
+# Local settings / editor / credentials
+.env
+.env.*
+.vscode/
+*.bak
+*.orig
+*.local
+CS2_*.txt
+
+# ESP-IDF build output and generated config
+firmware/build/
+firmware/sdkconfig
+firmware/sdkconfig.old
+firmware/managed_components/
+firmware/dependencies.lock.bak
