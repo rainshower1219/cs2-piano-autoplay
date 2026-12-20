@@ -26,6 +26,8 @@ by_midi = {int(v["midi"]): v for v in table.values() if v["midi"]}
 NOTE_KEYS = ["KEYPAD_1", "KEYPAD_2", "KEYPAD_3", "KEYPAD_4", "KEYPAD_5", "KEYPAD_6",
              "KEYPAD_7", "KEYPAD_8", "KEYPAD_9", "KEYPAD_0", "KEYPAD_MULTIPLY", "KEYPAD_SUBTRACT"]
 STATION_KEYS = ["KEYPAD_DIVIDE", "KEYPAD_ADD", "KEYPAD_ENTER"]
+# Share the CFG mapping for preselection and playback. F8 stops OBS recording.
+PAGE_KEYS = [f"HID_KEY_F{i + 1}" for i in range(7)] + ["HID_KEY_F12"]
 
 MIDI = sys.argv[1]
 START = int(sys.argv[2])
@@ -75,10 +77,7 @@ def probe_duration(path, tries=20):
 
 def build_script(events, t0_ms):
     keys = ",".join("HID_KEY_" + k for k in NOTE_KEYS)
-    # pages 0..6 -> F1..F7; page 7 -> F12.  F8 is OBS's StopRecording hotkey and
-    # F9 is StartRecording, so pressing F8 (notes 105..108) silently stops the
-    # OBS recording mid-take -> "Stopping recording due to hotkey" (2026-12-15).
-    pages = ",".join([f"HID_KEY_F{i + 1}" for i in range(7)] + ["HID_KEY_F12"])
+    pages = ",".join(PAGE_KEYS)
     # encode each note as 6-digit time(ms) + 1-digit page + 2-digit key = 9 chars
     buf = []
     for ev in events:
@@ -165,7 +164,7 @@ for seg, all_events in enumerate(tracks):
     first = events[0]["note"]
     cat = 0 if first <= 51 else 1 if first <= 80 else 2
     head = (f"delay(80)\nkeyPressed({{HID_KEY_{STATION_KEYS[cat]}}})\ndelay(60)\nkeyReleased()\ndelay(400)\n"
-            f"keyPressed({{HID_KEY_F{(first - 21) // 12 + 1}}})\ndelay(60)\nkeyReleased()\ndelay(250)\n")
+            f"keyPressed({{{PAGE_KEYS[(first - 21) // 12]}}})\ndelay(60)\nkeyReleased()\ndelay(250)\n")
 
     expected_dur = (events[-1]["time"] - t0) / 1000.0 + TAIL_MS / 1000.0
     ok = False
